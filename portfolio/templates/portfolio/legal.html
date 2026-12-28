@@ -1,0 +1,20 @@
+{% extends "portfolio/_legal.html" %}
+{% block title %}{% t "Mentions légales" "Legal notice" %}{% endblock %}
+{% block description %}{% t "Éditeur, conception, hébergement et droits d'auteur du site." "Publisher, design, hosting and copyright of the site." %}{% endblock %}
+{% block heading %}{% t "Mentions légales" "Legal notice" %}{% endblock %}
+{% block legal %}
+<h2>{% t "Éditeur du site" "Site publisher" %}</h2>
+<p><b>{{ site.full_name }}</b><br>{{ site|tr:"headline" }}{% if site.address %}<br>{{ site.address }}{% endif %}{% if site.phone %}<br>{% t "Téléphone :" "Phone:" %} <a href="tel:{{ site.phone|cut:' ' }}">{{ site.phone }}</a>{% endif %}{% if site.email %}<br>{% t "E-mail :" "Email:" %} <a href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}<br><a href="{% url 'contact' %}">{% t "Écrire à l'éditeur" "Write to the publisher" %}</a></p>
+<p>{% t "Directeur de la publication :" "Publication director:" %} {{ site.full_name }}.</p>
+{% if authors %}<h2>{% t "Conception et réalisation" "Design and development" %}</h2>
+<p>{% t "IT Managers et Développeurs web" "IT Managers and Web Developers" %}</p>
+<ul class="authors">{% for a in authors %}<li><b>{{ a.name }}</b>{% if a.url %}<a href="{{ a.url }}" target="_blank" rel="noopener" aria-label="{% t 'Voir le portfolio de' 'View the portfolio of' %} {{ a.name }}">{% t "Voir le portfolio" "View portfolio" %}</a>{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if site.host %}<h2>{% t "Hébergement" "Hosting" %}</h2><p>{{ site.host|urlize|linebreaksbr }}</p>{% elif user.is_staff %}<h2>{% t "Hébergement" "Hosting" %}</h2><p><a class="btn sun" href="{% url 'admin:portfolio_sitesettings_change' 1 %}#id_host">{% t "Ajouter l'hébergeur" "Add the host" %}</a></p>{% endif %}
+<h2>{% t "Propriété intellectuelle" "Intellectual property" %}</h2>
+<p>{% t "Sauf mention contraire, les textes, ouvrages, illustrations et éléments graphiques de ce site sont protégés par la loi camerounaise n° 2000/011 du 19 décembre 2000 relative au droit d'auteur et aux droits voisins. Toute reproduction ou diffusion demande l'accord préalable de l'éditeur." "Unless stated otherwise, the texts, books, illustrations and graphics on this site are protected by Cameroonian Law No. 2000/011 of 19 December 2000 on copyright and neighbouring rights. Any reproduction or distribution requires the publisher's prior consent." %}</p>
+<p>{% t "Les logos des institutions citées appartiennent à leurs titulaires." "The logos of the institutions mentioned belong to their owners." %} {% t "Certaines photos sont publiées sous licence libre : leurs auteurs sont cités dans les" "Some photos are published under free licences: their authors are named in the" %} <a href="{% url 'credits' %}">{% t "crédits photos" "photo credits" %}</a>.</p>
+<h2>{% t "Signaler un contenu" "Report content" %}</h2>
+<p>{% t "Une erreur, un droit non respecté ?" "Found an error or an infringed right?" %} <a href="{% url 'contact' %}">{% t "Écrivez-nous" "Write to us" %}</a>{% t " en indiquant la page concernée." " and tell us which page is concerned." %}</p>
+<h2>{% t "Droit applicable" "Applicable law" %}</h2>
+<p>{% t "Ce site est soumis au droit camerounais." "This site is governed by Cameroonian law." %}</p>
+{% endblock %}

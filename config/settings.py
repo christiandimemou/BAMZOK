@@ -50,6 +50,7 @@ MIDDLEWARE = [
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
+    "portfolio.middleware.AdminLanguageMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -124,11 +125,24 @@ EMAIL_USE_TLS = True
 EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL") or EMAIL_HOST_USER or "site@localhost"
 
+# Derrière un serveur intermédiaire, l'adresse du visiteur arrive dans un en-tête : HTTP_X_REAL_IP.
+CLIENT_IP_HEADER = os.environ.get("CLIENT_IP_HEADER") or "REMOTE_ADDR"
+
+# Sans ceci, les erreurs du site en ligne ne laisseraient aucune trace.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"simple": {"format": "{asctime} {levelname} {name} : {message}", "style": "{"}},
+    "filters": {"en_ligne": {"()": "django.utils.log.RequireDebugFalse"}},
+    "handlers": {"journal": {"class": "logging.StreamHandler", "formatter": "simple", "filters": ["en_ligne"]}},
+    "loggers": {"django": {"handlers": ["journal"], "level": "WARNING", "propagate": False}},
+} if not DEBUG and not TESTING else {"version": 1, "disable_existing_loggers": False}
+
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 X_FRAME_OPTIONS = "DENY"
 if not DEBUG and not TESTING:
-    SECURE_SSL_REDIRECT = True
+    SECURE_SSL_REDIRECT = os.environ.get("SSL_REDIRECT", "1") == "1"
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True

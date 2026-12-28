@@ -1,6 +1,6 @@
 {% extends "admin/base.html" %}
 {% load static %}
-{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Gestion du portfolio{% endblock %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {% t 'Gestion du portfolio' 'Portfolio management' %}{% endblock %}
 {% block extrastyle %}{{ block.super }}<link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml"><link rel="stylesheet" href="{% static 'css/admin.css' %}">{% endblock %}
-{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}"><img src="{% static 'img/favicon.svg' %}" alt="" width="36" height="36"><span>BAMZOK NTOL <small>Gestion du portfolio</small></span></a></div>{% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}{% endblock %}
+{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}"><img src="{% static 'img/favicon.svg' %}" alt="" width="36" height="36"><span>BAMZOK NTOL <small>{% t 'Gestion du portfolio' 'Portfolio management' %}</small></span></a></div><div class="langues" role="group" aria-label="{% t 'Langue' 'Language' %}"><a href="{{ url_fr }}" lang="fr" aria-label="FR, français"{% if lang != "en" %} aria-current="true"{% endif %}>FR</a><i aria-hidden="true"></i><a href="{{ url_en }}" lang="en" aria-label="EN, English"{% if lang == "en" %} aria-current="true"{% endif %}>EN</a></div>{% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}{% endblock %}
 {% block nav-global %}{% endblock %}

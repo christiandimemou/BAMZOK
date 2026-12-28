@@ -29,6 +29,8 @@ Tout se modifie dans la gestion. Un champ anglais laissé vide affiche le texte 
 | Biographie, « En bref », objectifs de la page À propos | Réglages du site |
 | Dates du parcours | Parcours |
 | Photos des filières et des programmes | Filières, Réalisations |
+| Hébergeur affiché dans les mentions légales | Réglages du site |
+| Liens des concepteurs du site (super admin uniquement) | Concepteurs du site |
 | Images des institutions du parcours | Institutions et structures |
 | Prix et couverture d'un livre | Ouvrages |
 | Photos, vidéos, audio | Médias |
@@ -44,19 +46,7 @@ avant de passer la commande à « Payée ».** Un paiement automatique demande u
 
 ## Mise en ligne
 
-Dans `.env` sur le serveur : `DEBUG=0`, une nouvelle `SECRET_KEY`, `ALLOWED_HOSTS=domaine.com,www.domaine.com`,
-`CSRF_TRUSTED_ORIGINS=https://domaine.com,https://www.domaine.com` et les paramètres `EMAIL_*`.
-
-```
-python manage.py migrate
-python manage.py collectstatic --noinput
-python manage.py check --deploy
-```
-
-- Le serveur doit fournir le HTTPS et transmettre l'en-tête `X-Forwarded-Proto`.
-- Faites servir `/media/` par le serveur web : l'iPhone en a besoin pour lire les vidéos hébergées sur le site. Les vidéos YouTube marchent sans cela.
-- Ne rendez jamais le dossier `private/` accessible : il contient les documents des clients.
-- Sauvegardez `db.sqlite3`, `media/` et `private/`.
+Suivez [DEPLOIEMENT.md](DEPLOIEMENT.md). Pour sauvegarder tout le contenu : `python manage.py sauvegarder`.
 
 ## Photos
 

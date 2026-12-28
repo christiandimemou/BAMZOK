@@ -12,7 +12,8 @@ class Base(Sitemap):
 
 class Pages(Base):
     def items(self):
-        return ["home", "about", "projects", "books", "services", "articles", "media", "contact", "booking"]
+        return ["home", "about", "projects", "books", "services", "articles", "media", "contact", "booking",
+                "legal", "privacy", "terms"]
 
     def location(self, item):
         return reverse(item)

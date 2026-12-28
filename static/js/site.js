@@ -25,23 +25,44 @@
 
   // Défilement : en-tête, tige du parcours, progression de lecture
   const top = one('[data-top]'), stem = one('[data-stem]'), bar = one('[data-progress]');
-  let last = scrollY, queued = false;
+  const jump = one('[data-jump]'), up = one('[data-jump-up]'), down = one('[data-jump-down]');
+  let queued = false;
   const onScroll = () => {
     queued = false;
     const y = scrollY;
     top.classList.toggle('solid', y > 30);
-    if (Math.abs(y - last) > 6) {
-      top.classList.toggle('away', y > last && y > 400 && !top.contains(document.activeElement));
-      last = y;
-    }
+    const end = root.scrollHeight - innerHeight;
+    jump.hidden = end < 300;
+    up.setAttribute('aria-disabled', y < 10);
+    down.setAttribute('aria-disabled', y > end - 10);
     if (stem && !calm) {
       const box = stem.getBoundingClientRect();
       stem.style.setProperty('--grow', Math.min(1, Math.max(0, (innerHeight * .72 - box.top) / box.height)));
     }
     if (bar) bar.style.setProperty('--p', Math.min(1, y / Math.max(1, root.scrollHeight - innerHeight)));
   };
-  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } };
+  addEventListener('scroll', queue, { passive: true });
+  new ResizeObserver(queue).observe(document.body);
+  // Flèches : tout en haut, tout en bas (défilement animé par le CSS)
+  up.addEventListener('click', () => scrollTo(0, 0));
+  down.addEventListener('click', () => scrollTo(0, root.scrollHeight));
   onScroll();
+
+  // Sommaire : la partie en cours de lecture est signalée
+  const toc = all('.toc a').map(a => [a, document.getElementById(a.hash.slice(1))]);
+  const markToc = () => {
+    if (!toc.length) return;
+    const atEnd = scrollY >= root.scrollHeight - innerHeight - 4;
+    let current = toc.findLastIndex(([, h]) => h.getBoundingClientRect().top < 140);
+    // En bas de page, une partie courte peut ne jamais atteindre le haut : on suit alors l'adresse.
+    const asked = toc.findIndex(([a]) => a.hash === location.hash);
+    if (asked > current && toc[asked][1].getBoundingClientRect().bottom < innerHeight && atEnd) current = asked;
+    toc.forEach(([a], i) => { if (i === current) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+  };
+  addEventListener('scroll', markToc, { passive: true });
+  addEventListener('hashchange', markToc);
+  markToc();
 
   // Apparitions, une seule fois
   const reveal = new IntersectionObserver(entries => entries.filter(e => e.isIntersecting).forEach((e, i) => {

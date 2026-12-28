@@ -2,27 +2,29 @@ from django.contrib import admin
 from django.utils.html import format_html
 
 from . import models as m
+from .traduction import _
 
 
 @admin.register(m.SiteSettings)
 class SiteSettingsAdmin(admin.ModelAdmin):
     fieldsets = [
-        ("Photo de M. BAMZOK", {"fields": ["portrait_preview", "portrait"],
-                                "description": "Affichée sur la page À propos et sur l'accueil."}),
-        ("Présentation", {"fields": ["full_name", "headline", "headline_en", "intro", "intro_en"]}),
-        ("Page À propos", {"fields": ["bio", "bio_en", "facts", "facts_en", "approach", "approach_en", "goals", "goals_en"]}),
-        ("Documents à télécharger", {"fields": ["cv_file", "brochure"]}),
-        ("Coordonnées", {"fields": ["email", "phone", "whatsapp", "address"]}),
-        ("Réseaux sociaux", {"fields": ["linkedin", "facebook", "youtube", "twitter"]}),
-        ("Paiement Mobile Money", {"fields": ["payment_name", "orange_money", "mtn_momo"]}),
+        (_("Photo de M. BAMZOK"), {"fields": ["portrait_preview", "portrait"],
+                                "description": _("Affichée sur la page À propos et sur l'accueil.")}),
+        (_("Présentation"), {"fields": ["full_name", "headline", "headline_en", "intro", "intro_en"]}),
+        (_("Page À propos"), {"fields": ["bio", "bio_en", "facts", "facts_en", "approach", "approach_en", "goals", "goals_en"]}),
+        (_("Documents à télécharger"), {"fields": ["cv_file", "brochure"]}),
+        (_("Coordonnées"), {"fields": ["email", "phone", "whatsapp", "address"]}),
+        (_("Réseaux sociaux"), {"fields": ["linkedin", "facebook", "youtube", "twitter"]}),
+        (_("Paiement Mobile Money"), {"fields": ["payment_name", "orange_money", "mtn_momo"]}),
+        (_("Mentions légales"), {"fields": ["host"]}),
     ]
 
     readonly_fields = ["portrait_preview"]
 
-    @admin.display(description="photo actuelle")
+    @admin.display(description=_("photo actuelle"))
     def portrait_preview(self, obj):
         if not (obj and obj.portrait):
-            return "Aucune photo pour le moment."
+            return _("Aucune photo pour le moment.")
         return format_html('<img src="{}" alt="" class="apercu portrait">', obj.portrait.url)
 
     def has_add_permission(self, request):
@@ -33,10 +35,10 @@ class SiteSettingsAdmin(admin.ModelAdmin):
 
 
 def thumbnail(field):
-    @admin.display(description="aperçu")
+    @admin.display(description=_("aperçu"))
     def show(self, obj):
         image = getattr(obj, field)
-        return format_html('<img src="{}" alt="" class="apercu">', image.url) if image else "Aucune photo"
+        return format_html('<img src="{}" alt="" class="apercu">', image.url) if image else _("Aucune photo")
     return show
 
 
@@ -56,9 +58,23 @@ class ReferenceAdmin(OrderedAdmin):
     fields = ["name", "full_name", "full_name_en", "preview", "logo", "url", "order", "published"]
     readonly_fields = ["preview"]
 
-    @admin.display(description="aperçu")
+    @admin.display(description=_("aperçu"))
     def preview(self, obj):
-        return format_html('<img src="{}" alt="" class="apercu logo">', obj.logo.url) if obj and obj.logo else "Aucune image"
+        return format_html('<img src="{}" alt="" class="apercu logo">', obj.logo.url) if obj and obj.logo else _("Aucune image")
+
+
+@admin.register(m.SiteAuthor)
+class SiteAuthorAdmin(OrderedAdmin):
+    """Visible et modifiable uniquement par un super administrateur, quels que soient les droits accordés aux autres."""
+    list_display = ["name", "url", "order", "published"]
+    list_editable = ["url", "order", "published"]
+    fields = ["name", "url", "order", "published"]
+
+    def _superuser(self, request, obj=None):
+        return request.user.is_active and request.user.is_superuser
+
+    has_module_permission = has_view_permission = has_add_permission = _superuser
+    has_change_permission = has_delete_permission = _superuser
 
 
 class MediaInline(admin.TabularInline):

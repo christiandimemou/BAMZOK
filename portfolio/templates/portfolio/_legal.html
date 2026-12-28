@@ -1,0 +1,6 @@
+{% extends "portfolio/base.html" %}
+{% block content %}
+<article class="reading with-toc"><header class="page-head"><h1>{% block heading %}{% endblock %}</h1><p class="updated">{% t "Dernière mise à jour : 28 décembre 2026" "Last updated: 28 December 2026" %}</p></header>
+{% with v=request.resolver_match.url_name %}<nav class="legal-nav" aria-label="{% t 'Informations légales' 'Legal information' %}"><a href="{% url 'legal' %}"{% if v == 'legal' %} aria-current="page"{% endif %}>{% t "Mentions légales" "Legal notice" %}</a><a href="{% url 'privacy' %}"{% if v == 'privacy' %} aria-current="page"{% endif %}>{% t "Confidentialité et cookies" "Privacy and cookies" %}</a><a href="{% url 'terms' %}"{% if v == 'terms' %} aria-current="page"{% endif %}>{% t "Conditions d'utilisation" "Terms of use" %}</a></nav>{% endwith %}
+{% sommaire %}{% block legal %}{% endblock %}{% endsommaire %}</article>
+{% endblock %}

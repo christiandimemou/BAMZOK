@@ -1,0 +1,15 @@
+# À copier dans /etc/systemd/system/bamzok.service
+[Unit]
+Description=Portfolio BAMZOK
+After=network.target
+
+[Service]
+User=bamzok
+Group=www-data
+WorkingDirectory=/srv/bamzok
+ExecStart=/srv/bamzok/venv/bin/gunicorn config.wsgi --workers 2 --bind unix:/run/bamzok/site.sock
+RuntimeDirectory=bamzok
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

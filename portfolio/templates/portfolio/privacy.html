@@ -1,9 +1,32 @@
-{% extends "portfolio/base.html" %}
-{% block title %}{% t "Confidentialité" "Privacy" %}{% endblock %}
-{% block content %}
-<article class="reading"><header class="page-head"><h1>{% t "Confidentialité" "Privacy" %}</h1></header><div class="prose">
-<h2>{% t "Vos demandes" "Your requests" %}</h2><p>{% t "Les informations saisies dans les formulaires de contact, de rendez-vous et de commande servent uniquement à vous répondre et à traiter votre demande." "Information entered in the contact, appointment and order forms is used only to answer you and process your request." %}</p>
-<h2>{% t "Mesure d'audience" "Visitor statistics" %}</h2><p>{% t "Le site compte ses visites lui-même, sans service publicitaire ni cookie de suivi. Aucune adresse IP n'est enregistrée." "The site counts its own visits, with no advertising service or tracking cookie. No IP address is stored." %}</p>
-<h2>{% t "Cookies" "Cookies" %}</h2><p>{% t "Seuls des cookies nécessaires au fonctionnement sont utilisés : panier, connexion et sécurité des formulaires. Les vidéos YouTube ne se chargent que si vous les lancez." "Only cookies needed to run the site are used: cart, login and form security. YouTube videos load only when you start them." %}</p>
-<p><a href="{% url 'contact' %}">{% t "Demander l'accès à vos données ou leur suppression" "Ask to access or delete your data" %}</a></p></div></article>
+{% extends "portfolio/_legal.html" %}
+{% block title %}{% t "Confidentialité et cookies" "Privacy and cookies" %}{% endblock %}
+{% block description %}{% t "Les données recueillies par le site, leur usage, vos droits et les cookies utilisés." "The data collected by the site, how it is used, your rights and the cookies used." %}{% endblock %}
+{% block heading %}{% t "Confidentialité et cookies" "Privacy and cookies" %}{% endblock %}
+{% block legal %}
+<p>{{ site.full_name }} {% t "est responsable des données recueillies sur ce site. Elles sont traitées dans le respect de la loi camerounaise n° 2024/017 du 23 décembre 2024 relative à la protection des données à caractère personnel." "is responsible for the data collected on this site. It is processed in accordance with Cameroonian Law No. 2024/017 of 23 December 2024 on personal data protection." %}</p>
+<h2>{% t "Les données que vous nous confiez" "The data you give us" %}</h2>
+<ul class="points"><li><b>{% t "Contact :" "Contact:" %}</b> {% t "nom, e-mail, téléphone si vous le donnez, sujet et message, pour vous répondre." "name, email, phone if you provide it, subject and message, to answer you." %}</li>
+<li><b>{% t "Rendez-vous :" "Appointments:" %}</b> {% t "nom, e-mail, téléphone, objet et créneau choisi, pour organiser l'entretien." "name, email, phone, purpose and chosen slot, to arrange the meeting." %}</li>
+<li><b>{% t "Commande :" "Orders:" %}</b> {% t "nom, téléphone, e-mail si vous le donnez, lieu de livraison, mode de paiement et numéro de transaction, pour livrer et vérifier le paiement. Le site ne demande jamais votre code secret Mobile Money." "name, phone, email if you provide it, delivery location, payment method and transaction number, to deliver and check payment. The site never asks for your Mobile Money PIN." %}</li>
+<li><b>{% t "Espace client :" "Client area:" %}</b> {% t "identifiant, mot de passe chiffré et documents mis à votre disposition." "username, encrypted password and the documents made available to you." %}</li></ul>
+<p>{% t "Ces informations ne sont ni vendues ni utilisées pour de la publicité." "This information is never sold or used for advertising." %}</p>
+<h2>{% t "Qui y a accès" "Who can access it" %}</h2>
+<p>{% t "Seules les personnes chargées de gérer le site et vos demandes y ont accès, ainsi que les prestataires techniques qui l'hébergent, dans la limite de leur mission." "Only the people who manage the site and your requests have access, along with the technical providers that host it, within the limits of their role." %}</p>
+<h2>{% t "Durée de conservation" "How long we keep it" %}</h2>
+<p>{% t "Vos données sont gardées le temps de traiter votre demande et d'en assurer le suivi, puis aussi longtemps que la loi l'exige, notamment pour les commandes. Vous pouvez demander leur suppression avant." "Your data is kept for as long as needed to handle and follow up your request, then for as long as the law requires, particularly for orders. You can ask for it to be deleted sooner." %}</p>
+<h2>{% t "Vos droits" "Your rights" %}</h2>
+<p>{% t "Vous pouvez demander à consulter vos données, à les faire corriger ou supprimer, vous opposer à leur utilisation ou retirer votre accord." "You can ask to see your data, have it corrected or deleted, object to its use or withdraw your consent." %} <a href="{% url 'contact' %}">{% t "Faire une demande" "Make a request" %}</a>. {% t "Si la réponse ne vous convient pas, vous pouvez saisir l'autorité camerounaise de protection des données à caractère personnel." "If you are not satisfied with the answer, you can contact Cameroon's personal data protection authority." %}</p>
+<h2>{% t "Mesure d'audience" "Visitor statistics" %}</h2>
+<p>{% t "Le site compte lui-même ses visites, sans cookie ni service publicitaire. Il note la page vue, le jour, le site de provenance et le type d'appareil. Pour ne pas compter deux fois un même visiteur, il calcule une empreinte à partir de l'adresse IP et du navigateur. Cette empreinte change chaque jour, et l'adresse IP n'est pas enregistrée dans les statistiques." "The site counts its own visits, with no cookie or advertising service. It records the page viewed, the day, the referring site and the type of device. To avoid counting the same visitor twice, it computes a fingerprint from the IP address and browser. This fingerprint changes every day, and the IP address is not stored in the statistics." %}</p>
+<p>{% t "Lors de l'envoi d'un formulaire, l'adresse IP est aussi gardée quelques minutes en mémoire pour bloquer les envois automatiques." "When a form is sent, the IP address is also held in memory for a few minutes to block automated submissions." %}</p>
+<h2>Cookies</h2>
+<p>{% t "Le site n'utilise que des cookies nécessaires à son fonctionnement. Aucun ne sert à vous suivre ni à faire de la publicité, c'est pourquoi aucun bandeau ne vous demande votre accord." "The site only uses cookies it needs to work. None is used to track you or for advertising, which is why no banner asks for your consent." %}</p>
+<table><thead><tr><th>{% t "Nom" "Name" %}</th><th>{% t "Rôle" "Purpose" %}</th><th>{% t "Durée" "Duration" %}</th></tr></thead><tbody>
+<tr><td>sessionid</td><td>{% t "Panier et connexion à l'espace client" "Cart and client area login" %}</td><td>{% t "2 semaines" "2 weeks" %}</td></tr>
+<tr><td>csrftoken</td><td>{% t "Sécurité des formulaires" "Form security" %}</td><td>{% t "1 an" "1 year" %}</td></tr>
+<tr><td>langue</td><td>{% t "Langue choisie, si vous consultez la version anglaise" "Chosen language, if you view the English version" %}</td><td>{% t "1 an" "1 year" %}</td></tr>
+<tr><td>messages</td><td>{% t "Affichage d'une confirmation après un envoi" "Showing a confirmation after you send something" %}</td><td>{% t "Une visite" "One visit" %}</td></tr></tbody></table>
+<p>{% t "Votre préférence d'affichage clair ou sombre reste enregistrée dans votre navigateur. Vous pouvez tout effacer dans ses réglages ; le panier et la connexion ne fonctionnent pas si les cookies sont bloqués." "Your light or dark display preference is stored in your browser. You can clear everything in its settings; the cart and login do not work if cookies are blocked." %}</p>
+<h2>{% t "Services extérieurs" "External services" %}</h2>
+<p>{% t "Les vidéos YouTube ne se chargent que si vous les lancez. YouTube, WhatsApp et les réseaux sociaux appliquent alors leurs propres règles de confidentialité." "YouTube videos load only when you start them. YouTube, WhatsApp and social networks then apply their own privacy rules." %}</p>
 {% endblock %}

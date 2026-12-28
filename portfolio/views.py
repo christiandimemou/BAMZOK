@@ -14,20 +14,22 @@ from django.db.models import Count
 from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from django.views.static import serve
 
 from .cart import cart_lines, set_quantity
 from .cv_pdf import build_cv
 from .forms import AppointmentForm, ClientLoginForm, ContactForm, OrderForm, pick
+from .middleware import client_ip, remember_language
 from .models import (Article, Book, ClientDocument, MediaItem, Milestone, Order, OrderItem, PageView, Project,
-                     Reference, Sector, Service, SiteSettings, Skill, Testimonial, open_slots)
+                     Reference, Sector, Service, SiteAuthor, SiteSettings, Skill, Testimonial, open_slots)
 
 
 def throttled(request, scope, limit=8, seconds=600):
     """Limite simple par adresse, pour freiner les envois automatiques."""
-    key = f"throttle:{scope}:{request.META.get('REMOTE_ADDR')}"
+    key = f"throttle:{scope}:{client_ip(request)}"
     cache.add(key, 0, seconds)
     try:
         return cache.incr(key) > limit
@@ -122,6 +124,14 @@ def article(request, slug):
 
 def media(request):
     return render(request, "portfolio/media.html", {"media": MediaItem.objects.live()})
+
+
+def legal(request):
+    return render(request, "portfolio/legal.html", {"authors": SiteAuthor.objects.live()})
+
+
+def terms(request):
+    return render(request, "portfolio/terms.html")
 
 
 def privacy(request):
@@ -224,9 +234,11 @@ def checkout(request):
                     for line in lines])
             request.session["cart"] = {}
             detail = "\n".join(f"{line['quantity']} x {line['book']}" for line in lines)
+            with translation.override("fr"):
+                payment = str(item.get_payment_display())
             notify(f"Portfolio : commande {item.reference}",
                    f"{item.name} / {item.phone} / {item.email}\nLivraison : {item.address}\n"
-                   f"Paiement : {item.get_payment_display()}\n\n{detail}\nTotal : {total} FCFA", item.email)
+                   f"Paiement : {payment}\n\n{detail}\nTotal : {total} FCFA", item.email)
             return redirect("order", token=item.token)
     return render(request, "portfolio/checkout.html", {"form": form, "lines": lines, "total": total})
 
@@ -276,6 +288,16 @@ def client_document(request, pk):
 @staff_member_required
 def staff_document(request, path):
     return serve(request, path, document_root=settings.PRIVATE_ROOT)
+
+
+def admin_language(request, code):
+    """Boutons FR | EN de l'administration : retour sur la même page, dans l'autre langue."""
+    target = request.GET.get("next", "")
+    if not url_has_allowed_host_and_scheme(target, {request.get_host()}, require_https=request.is_secure()):
+        target = reverse("admin:index")
+    response = redirect(target)
+    remember_language(response, code)
+    return response
 
 
 @staff_member_required

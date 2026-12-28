@@ -45,7 +45,7 @@
     </nav>{% endwith %}
     <div class="tools">
       {% if cart_count %}<a class="tool" href="{% url 'cart' %}" aria-label="{% t 'Panier' 'Cart' %} ({{ cart_count }})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h3l2.5 11h9L20 7H7M10 20h.01M17 20h.01"/></svg><b>{{ cart_count }}</b></a>{% endif %}
-      {% if lang == "en" %}<a class="tool lang" href="{{ url_fr }}" hreflang="fr" lang="fr" aria-label="Passer en français">FR</a>{% else %}<a class="tool lang" href="{{ url_en }}" hreflang="en" lang="en" aria-label="Switch to English">EN</a>{% endif %}
+      <div class="langs" role="group" aria-label="{% t 'Langue du site' 'Site language' %}"><a href="{{ url_fr }}" hreflang="fr" lang="fr" title="Français" aria-label="FR, français"{% if lang != "en" %} aria-current="true"{% endif %}>FR</a><i aria-hidden="true"></i><a href="{{ url_en }}" hreflang="en" lang="en" title="English" aria-label="EN, English"{% if lang == "en" %} aria-current="true"{% endif %}>EN</a></div>
       <button class="tool" type="button" data-theme-toggle aria-label="{% t 'Changer entre mode clair et sombre' 'Switch between light and dark mode' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-moon" d="M20 14A8 8 0 1 1 10 4a6.500 6.500 0 0 0 10 10z"/><g class="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19"/></g></svg></button>
       <button class="tool burger" type="button" data-menu aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button>
     </div>
@@ -65,12 +65,15 @@
       <a href="{% url 'cv' %}">{% t "Curriculum vitæ" "Résumé" %}</a>
       <a href="{% url 'client_space' %}">{% t "Espace client" "Client area" %}</a>
       <a href="{% url 'credits' %}">{% t "Crédits photos" "Photo credits" %}</a>
-      <a href="{% url 'privacy' %}">{% t "Confidentialité" "Privacy" %}</a>
     </nav>
     <address>{% if site.email %}<a href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}{% if site.phone %}<a href="tel:{{ site.phone|cut:' ' }}">{{ site.phone }}</a>{% endif %}{% if site.address %}<span>{{ site.address }}</span>{% endif %}<a class="btn sun" href="{% url 'contact' %}">{% t "Me contacter" "Get in touch" %}</a></address>
   </div>
-  <p class="wrap legal">© {% now "Y" %} {{ site.full_name }}</p>
+  <div class="wrap legal"><p>© {% now "Y" %} {{ site.full_name }}</p><nav aria-label="{% t 'Informations légales' 'Legal information' %}"><a href="{% url 'legal' %}">{% t "Mentions légales" "Legal notice" %}</a><a href="{% url 'privacy' %}">{% t "Confidentialité et cookies" "Privacy and cookies" %}</a><a href="{% url 'terms' %}">{% t "Conditions d'utilisation" "Terms of use" %}</a></nav></div>
 </footer>
+<div class="jump" data-jump hidden>
+  <button type="button" data-jump-up aria-label="{% t 'Monter tout en haut de la page' 'Go to the top of the page' %}" title="{% t 'Haut de page' 'Top of page' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
+  <button type="button" data-jump-down aria-label="{% t 'Descendre tout en bas de la page' 'Go to the bottom of the page' %}" title="{% t 'Bas de page' 'Bottom of page' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"/></svg></button>
+</div>
 {% if site.whatsapp_url %}<a class="wa" href="{{ site.whatsapp_url }}" target="_blank" rel="noopener" aria-label="{% t 'Écrire sur WhatsApp' 'Message on WhatsApp' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15L2 22l5.200-1.400A10 10 0 1 0 12 2zm5.500 14c-.3.800-1.500 1.400-2.100 1.400-2.600 0-7-3.300-8.100-7-.2-1.500.8-2.900 1.500-3 .5-.1.900 0 1.100.600l.7 1.700c.1.400-.8 1.200-.7 1.500.8 1.500 2 2.500 3.500 3.100.4.100 1-1.200 1.400-1.100l1.900.900c.6.300.9.900.8 1.900z"/></svg></a>{% endif %}
 <script src="{% static 'js/site.js' %}" defer></script>
 {% block scripts %}{% endblock %}

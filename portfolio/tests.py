@@ -1,23 +1,25 @@
 import os
+import re
 import shutil
 import tempfile
+import zipfile
 from datetime import timedelta
 from io import BytesIO
 from pathlib import Path
 
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Permission, User
 from django.core import mail
 from django.core.cache import cache
 from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
-from django.test import TestCase, override_settings
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone, translation
 from PIL import Image
 
 from .models import (Appointment, Article, Book, ClientDocument, ContactMessage, MediaItem, Order, PageView, Project, Reference,
-                     Sector, SiteSettings, Testimonial, open_slots)
+                     Sector, SiteAuthor, SiteSettings, Skill, Testimonial, open_slots)
 
 TMP = Path(tempfile.mkdtemp())
 
@@ -48,7 +50,7 @@ class SiteTests(TestCase):
 
     def test_every_page_in_both_languages(self):
         names = ["home", "about", "cv", "credits", "projects", "books", "services", "articles", "media", "contact",
-                 "booking", "cart", "client_login", "privacy"]
+                 "booking", "cart", "client_login", "privacy", "legal", "terms"]
         urls = [reverse(n) for n in names]
         urls += [o.get_absolute_url() for m in (Project, Book, Article) for o in m.objects.all()]
         for url in urls:
@@ -173,6 +175,82 @@ class SiteTests(TestCase):
                 expected = 403 if name in ("sitesettings", "order") else 200
                 self.assertEqual(self.client.get(f"/admin/portfolio/{name}/add/").status_code, expected)
 
+    def test_admin_follows_site_language(self):
+        self.client.force_login(User.objects.create_superuser("chef", password="x"))
+        url = "/admin/portfolio/book/"
+        self.assertContains(self.client.get(url), "Ajouter")
+        self.client.get("/en/")
+        page = self.client.get(url)
+        self.assertContains(page, '<html lang="en')
+        self.assertContains(page, "<h1>Books</h1>")
+        self.assertContains(page, 'href="/en/"')
+        self.assertNotContains(page, "Ajouter")
+        self.assertContains(self.client.get("/admin/statistiques/"), "Page views on mobile")
+        self.client.get("/robots.txt")
+        self.assertContains(self.client.get("/admin/"), "Messages to handle")
+        self.client.get("/")
+        self.assertContains(self.client.get("/admin/"), "Messages à traiter")
+
+    def test_admin_language_switch(self):
+        self.client.force_login(User.objects.create_superuser("chef", password="x"))
+        response = self.client.get("/admin/langue/en/?next=/admin/portfolio/skill/")
+        self.assertRedirects(response, "/admin/portfolio/skill/")
+        self.assertContains(self.client.get("/admin/portfolio/skill/"), "<h1>Skills</h1>")
+        self.assertRedirects(self.client.get("/admin/langue/fr/?next=https://ailleurs.example/"), "/admin/")
+        self.assertContains(self.client.get("/admin/portfolio/skill/"), "<h1>Compétences</h1>")
+
+    def test_every_admin_text_is_translated(self):
+        from .traduction import EN
+        root = Path(__file__).parent
+        files = [*root.glob("*.py"), *root.glob("templatetags/*.py"), root.parent / "config/urls.py"]
+        for file in files:
+            if file.name in ("tests.py", "traduction.py"):
+                continue
+            for text in re.findall(r'\b(?:_|traduire)\("([^"]+)"\)', file.read_text("utf-8")):
+                self.assertIn(text, EN, file.name)
+
+    def test_site_authors_are_for_superusers_only(self):
+        page = self.client.get("/mentions-legales/")
+        for name in ("NZOUENKE DIMEMOU Alain Christian", "KAMASSOM Ariane"):
+            self.assertContains(page, name)
+        self.assertNotContains(page, "Voir le portfolio")
+        url = "/admin/portfolio/siteauthor/"
+        author = SiteAuthor.objects.first()
+        # Même avec toutes les permissions, un administrateur simple n'y accède pas.
+        staff = User.objects.create_user("gestionnaire", password="x", is_staff=True)
+        staff.user_permissions.set(Permission.objects.all())
+        self.client.force_login(staff)
+        for path in ("", "add/", f"{author.pk}/change/", f"{author.pk}/delete/"):
+            self.assertEqual(self.client.get(url + path).status_code, 403)
+        self.assertEqual(self.client.post(f"{url}{author.pk}/change/", {"name": "X"}).status_code, 403)
+        self.assertNotContains(self.client.get("/admin/"), "siteauthor")
+        self.client.force_login(User.objects.create_superuser("chef", password="x"))
+        self.assertContains(self.client.get("/admin/"), "siteauthor")
+        data = {"name": author.name, "url": "https://exemple.cm/", "order": 1, "published": "on"}
+        self.assertRedirects(self.client.post(f"{url}{author.pk}/change/", data), url)
+        self.assertContains(self.client.get("/mentions-legales/"), 'href="https://exemple.cm/"')
+
+    def test_legal_pages_have_a_working_contents_list(self):
+        for path in ("/mentions-legales/", "/confidentialite/", "/conditions-utilisation/"):
+            for prefix in ("", "/en"):
+                html = self.client.get(prefix + path).content.decode()
+                links = re.findall(r'<li><a href="#([^"]+)"', html)
+                self.assertGreater(len(links), 3)
+                self.assertEqual(links, re.findall(r'<h2 id="([^"]+)"', html))
+                self.assertEqual(len(links), len(set(links)))
+
+    def test_host_is_shown_once_filled(self):
+        self.assertNotContains(self.client.get("/mentions-legales/"), "Hébergement")
+        self.site.host = "Hébergeur Exemple\nDouala"
+        self.site.save()
+        self.assertContains(self.client.get("/mentions-legales/"), "Hébergeur Exemple<br>Douala")
+
+    @override_settings(CLIENT_IP_HEADER="HTTP_X_REAL_IP")
+    def test_visitors_behind_a_proxy_are_told_apart(self):
+        for ip in ("41.0.0.1", "41.0.0.2"):
+            self.client.get("/", headers={"user-agent": "Mozilla/5.0", "x-real-ip": ip})
+        self.assertEqual(PageView.objects.values("visitor").distinct().count(), 2)
+
     def test_cv_is_a_pdf(self):
         for prefix in ("", "/en"):
             response = self.client.get(prefix + "/cv/telecharger/")
@@ -230,3 +308,20 @@ class SiteTests(TestCase):
         self.assertContains(self.client.get("/robots.txt"), "Sitemap:")
         self.assertContains(self.client.get("/"), 'hreflang="en"')
         self.assertEqual(self.client.get("/inconnu/").status_code, 404)
+
+
+@override_settings(MEDIA_ROOT=TMP / "media", PRIVATE_ROOT=TMP / "private")
+class BackupTests(TransactionTestCase):
+    """Hors transaction : SQLite ne copie pas une base en cours d'écriture."""
+
+    def test_backup_contains_database_and_files(self):
+        folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
+        Skill.objects.create(name="Sauvegardée")
+        (TMP / "media").mkdir(parents=True, exist_ok=True)
+        (TMP / "media" / "photo.jpg").write_bytes(b"x")
+        call_command("sauvegarder", str(folder), stdout=open(os.devnull, "w"))
+        with zipfile.ZipFile(next(folder.glob("*.zip"))) as archive:
+            names = archive.namelist()
+        self.assertIn("db.sqlite3", names)
+        self.assertTrue("media/photo.jpg" in names)
