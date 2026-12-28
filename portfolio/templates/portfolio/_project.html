@@ -1,0 +1,4 @@
+<a class="scene" href="{{ p.get_absolute_url }}" data-cat="{{ p.category }}" data-reveal>
+  <span class="scene-art">{% if p.cover %}<img src="{{ p.cover.url }}" alt="" loading="lazy" width="{{ p.cover.width }}" height="{{ p.cover.height }}" class="drift">{% else %}{% include p.art_template %}{% endif %}</span>
+  <span class="scene-text"><span class="tag">{{ p.category_label }}{% if p.ongoing %}, {% t "en cours" "in progress" %}{% endif %}</span><strong>{{ p|tr:"title" }}</strong><span>{{ p|tr:"summary" }}</span></span>
+</a>

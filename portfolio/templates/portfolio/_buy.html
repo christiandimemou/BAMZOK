@@ -1,0 +1,2 @@
+{% if b.buyable %}<form method="post" action="{% url 'cart_update' b.pk %}">{% csrf_token %}<input type="hidden" name="add" value="1"><button class="btn">{% t "Ajouter au panier" "Add to cart" %}, {{ b.price|fcfa }}</button></form>
+{% else %}<a class="btn" href="{% url 'contact' %}?sujet={{ b|tr:'title'|urlencode }}">{% t "Demander cet ouvrage" "Ask about this book" %}</a>{% endif %}

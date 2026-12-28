@@ -1,0 +1,6 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{% t "Ouvrages" "Books" %}{% endblock %}
+{% block content %}
+<header class="wrap page-head"><h1 class="split">{% if lang == "en" %}{{ "Books to read and pass on"|words }}{% else %}{{ "Des ouvrages à lire et à transmettre"|words }}{% endif %}</h1><p>{% t "Commandez en ligne ou écrivez-nous pour savoir où vous les procurer." "Order online, or write to us to find out where to get them." %}</p></header>
+<section class="shelf">{% for b in books %}<div class="wrap shelf-row"><a class="cover-link" href="{{ b.get_absolute_url }}" tabindex="-1" aria-hidden="true" data-reveal="book">{% include "portfolio/_cover.html" %}</a><div data-reveal><p class="tag">{{ b|tr:"genre" }}</p><h2><a href="{{ b.get_absolute_url }}">{{ b|tr:"title" }}</a></h2>{{ b|tr:"summary"|prose }}<div class="actions">{% include "portfolio/_buy.html" %}</div></div></div>{% empty %}<p class="wrap">{% t "Les ouvrages seront bientôt présentés ici." "Books will be presented here soon." %}</p>{% endfor %}</section>
+{% endblock %}

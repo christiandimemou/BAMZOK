@@ -1,0 +1,6 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{% t "Articles et actualités" "Articles and news" %}{% endblock %}
+{% block content %}
+<header class="wrap page-head"><h1 class="split">{% if lang == "en" %}{{ "Articles and news"|words }}{% else %}{{ "Articles et actualités"|words }}{% endif %}</h1><p>{% t "La vie des ouvrages, des programmes et de l'agriculture camerounaise." "News of the books, the programmes and Cameroonian agriculture." %}</p></header>
+<section class="wrap sect"><div class="posts">{% for a in articles %}{% include "portfolio/_article.html" %}{% empty %}<p>{% t "Les premiers articles arrivent bientôt." "The first articles are coming soon." %}</p>{% endfor %}</div></section>
+{% endblock %}

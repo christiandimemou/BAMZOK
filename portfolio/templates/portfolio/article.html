@@ -1,0 +1,9 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{{ article|tr:"title" }}{% endblock %}{% block og_title %}{{ article|tr:"title" }}{% endblock %}{% block og_type %}article{% endblock %}
+{% block description %}{{ article|tr:"excerpt" }}{% endblock %}{% block og_description %}{{ article|tr:"excerpt" }}{% endblock %}
+{% block og_image %}{% if article.cover %}{{ article.cover.url }}{% else %}{% static 'img/partage.png' %}{% endif %}{% endblock %}
+{% block content %}
+<div class="progress" data-progress aria-hidden="true"></div>
+<article class="reading"><header class="page-head"><a class="back" href="{% url 'articles' %}">{% t "Tous les articles" "All articles" %}</a><h1 class="split">{{ article|tr:"title"|words }}</h1><time datetime="{{ article.date|date:'Y-m-d' }}">{{ article.date|date:"j F Y" }}</time><p>{{ article|tr:"excerpt" }}</p></header>{% if article.cover %}<img src="{{ article.cover.url }}" alt="">{% endif %}<div class="prose">{{ article|tr:"body"|prose }}</div>{% include "portfolio/_share.html" %}</article>
+{% if others %}<section class="wrap sect"><h2>{% t "À lire aussi" "Read next" %}</h2><div class="posts">{% for a in others %}{% include "portfolio/_article.html" %}{% endfor %}</div></section>{% endif %}
+{% endblock %}

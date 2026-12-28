@@ -1,0 +1,11 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{% t "Services et tarifs" "Services and rates" %}{% endblock %}
+{% block content %}
+<header class="wrap page-head"><h1 class="split">{% if lang == "en" %}{{ "Services and rates"|words }}{% else %}{{ "Services et tarifs"|words }}{% endif %}</h1><p>{% t "Pour les porteurs de projets, les producteurs, les gouvernements et les organismes internationaux." "For project owners, producers, governments and international organisations." %}</p></header>
+<section class="wrap sect offers">{% for s in services %}<article id="service-{{ s.pk }}" data-reveal>
+<svg class="offer-icon" viewBox="0 0 80 80" aria-hidden="true">{% if s.icon == "plan" %}<path pathLength="1" d="M14 10h38l14 14v46H14zM52 10v14h14M26 58V44M38 58V34M50 58V48"/>{% elif s.icon == "formation" %}<path pathLength="1" d="M8 30L40 14l32 16-32 16zM20 38v18q20 14 40 0V38M72 30v22"/>{% elif s.icon == "filiere" %}<path pathLength="1" d="M40 72V34M40 50Q14 50 12 24q28 0 28 26M40 38Q42 10 68 8q0 30-28 30M20 72h40"/>{% else %}<path pathLength="1" d="M10 70h60M16 70V32M32 70V32M48 70V32M64 70V32M8 32L40 10l32 22z"/>{% endif %}</svg>
+<div><h2>{{ s|tr:"title" }}</h2><p>{{ s|tr:"summary" }}</p></div>
+{% if s.points %}<ul>{% for p in s.points %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
+<div class="price"><b>{{ s|tr:"price_label" }}</b><a class="btn" href="{% url 'contact' %}?sujet={{ s|tr:'title'|urlencode }}">{% t "Demander un devis" "Request a quote" %}</a></div></article>{% endfor %}</section>
+{% include "portfolio/_meet.html" %}
+{% endblock %}

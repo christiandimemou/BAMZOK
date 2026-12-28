@@ -1,0 +1,1 @@
+<a class="post" href="{{ a.get_absolute_url }}" data-reveal>{% if a.cover %}<img src="{{ a.cover.url }}" alt="" loading="lazy">{% endif %}<time datetime="{{ a.date|date:'Y-m-d' }}">{{ a.date|date:"j F Y" }}</time><strong>{{ a|tr:"title" }}</strong><span>{{ a|tr:"excerpt" }}</span></a>

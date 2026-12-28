@@ -1,0 +1,7 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{{ book|tr:"title" }}{% endblock %}{% block og_title %}{{ book|tr:"title" }}{% endblock %}{% block og_type %}book{% endblock %}
+{% block description %}{{ book|tr:"summary"|truncatewords:28 }}{% endblock %}{% block og_description %}{{ book|tr:"summary"|truncatewords:28 }}{% endblock %}
+{% block og_image %}{% if book.cover %}{{ book.cover.url }}{% else %}{% static 'img/partage.png' %}{% endif %}{% endblock %}
+{% block content %}{% with b=book %}
+<section class="shelf solo"><div class="wrap shelf-row"><div data-reveal="book">{% include "portfolio/_cover.html" %}</div><div><a class="back" href="{% url 'books' %}">{% t "Tous les ouvrages" "All books" %}</a><h1>{{ b|tr:"title" }}</h1><p class="tag">{{ b|tr:"genre" }}</p>{{ b|tr:"summary"|prose }}{% if not b.available %}<p><b>{% t "Actuellement indisponible" "Currently unavailable" %}</b></p>{% elif not b.price %}<p>{% t "Le prix vous sera communiqué sur demande." "Price available on request." %}</p>{% endif %}<div class="actions">{% include "portfolio/_buy.html" %}{% if b.excerpt %}<a class="btn ghost" href="{{ b.excerpt.url }}">{% t "Lire un extrait" "Read an excerpt" %}</a>{% endif %}</div>{% include "portfolio/_share.html" %}</div></div></section>
+{% endwith %}{% endblock %}

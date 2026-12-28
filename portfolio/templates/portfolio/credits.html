@@ -1,0 +1,6 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{% t "Crédits photos" "Photo credits" %}{% endblock %}
+{% block content %}
+<header class="wrap page-head"><h1>{% t "Crédits photos" "Photo credits" %}</h1><p>{% t "Ces photos illustrent les sujets du site. Elles sont publiées sous licence libre et ont été redimensionnées." "These photos illustrate the subjects of the site. They are published under free licences and have been resized." %}</p></header>
+<section class="wrap sect"><ul class="lines">{% for label, p in photos %}<li>{% if p.credit_url %}<a href="{{ p.credit_url }}" rel="noopener" target="_blank"><strong>{{ label }}</strong><span>{{ p.credit }}</span></a>{% else %}<strong>{{ label }}</strong> {{ p.credit }}{% endif %}</li>{% endfor %}</ul></section>
+{% endblock %}

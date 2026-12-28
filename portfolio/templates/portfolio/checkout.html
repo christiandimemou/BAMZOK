@@ -1,0 +1,7 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{% t "Commande" "Checkout" %}{% endblock %}{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<header class="wrap page-head"><h1>{% t "Finaliser la commande" "Complete your order" %}</h1></header>
+<section class="wrap split-2 form-page"><aside><h2>{% t "Récapitulatif" "Summary" %}</h2><ul class="direct">{% for l in lines %}<li>{{ l.quantity }} × {{ l.book|tr:"title" }}<br><b>{{ l.subtotal|fcfa }}</b></li>{% endfor %}</ul><p class="total">Total <b>{{ total|fcfa }}</b></p><p>{% t "Les frais de livraison éventuels vous seront confirmés par téléphone." "Any delivery costs will be confirmed by phone." %}</p></aside>
+<form method="post" class="form">{% csrf_token %}{% include "portfolio/_trap.html" %}<div class="pair">{% include "portfolio/_field.html" with f=form.name %}{% include "portfolio/_field.html" with f=form.phone %}</div><div class="pair">{% include "portfolio/_field.html" with f=form.email %}{% include "portfolio/_field.html" with f=form.address %}</div><fieldset class="pay"><legend>{{ form.payment.label }}</legend>{% for r in form.payment %}<label>{{ r.tag }} <span>{{ r.choice_label }}</span></label>{% endfor %}{% for e in form.payment.errors %}<span class="err">{{ e }}</span>{% endfor %}</fieldset><button class="btn">{% t "Valider la commande" "Place order" %}</button></form></section>
+{% endblock %}

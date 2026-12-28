@@ -1,0 +1,6 @@
+{% if sectors %}<section class="sectors">
+  <div class="wrap"><h2 data-reveal>{% t "Quatre filières, un même savoir-faire" "Four sectors, one know-how" %}</h2>
+  <ul class="panels">{% for s in sectors %}
+    <li tabindex="0">{% if s.image %}<img src="{{ s.image.url }}" alt="" loading="lazy" width="{{ s.image.width }}" height="{{ s.image.height }}" class="drift" style="object-position:{{ s.focus }}% 50%">{% endif %}<div><h3>{{ s|tr:"name" }}</h3><p>{{ s|tr:"description" }}</p></div></li>{% endfor %}
+  </ul></div>
+</section>{% endif %}

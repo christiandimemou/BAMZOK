@@ -1,0 +1,6 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{% t "Espace client" "Client area" %}{% endblock %}{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<header class="wrap page-head"><h1>{% t "Espace client" "Client area" %}</h1><p>{% t "Retrouvez ici les documents préparés pour vous. Vos identifiants vous ont été remis par M. BAMZOK ou son assistant." "Find the documents prepared for you here. Your login was given to you by Mr BAMZOK or an assistant." %}</p></header>
+<section class="wrap sect form-page"><form method="post" class="form narrow">{% csrf_token %}{% for e in form.non_field_errors %}<p class="err">{{ e }}</p>{% endfor %}{% include "portfolio/_field.html" with f=form.username %}{% include "portfolio/_field.html" with f=form.password %}<input type="hidden" name="next" value="{{ next }}"><button class="btn">{% t "Se connecter" "Log in" %}</button></form></section>
+{% endblock %}

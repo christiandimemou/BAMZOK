@@ -1,0 +1,7 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{% t "Panier" "Cart" %}{% endblock %}{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<header class="wrap page-head"><h1>{% t "Votre panier" "Your cart" %}</h1></header>
+<section class="wrap sect">{% if lines %}<ul class="cart">{% for l in lines %}<li><strong>{{ l.book|tr:"title" }}</strong><form method="post" action="{% url 'cart_update' l.book.pk %}">{% csrf_token %}<label>{% t "Quantité" "Quantity" %} <input type="number" name="quantity" value="{{ l.quantity }}" min="0" max="50"></label><button class="link">{% t "Mettre à jour" "Update" %}</button></form><form method="post" action="{% url 'cart_update' l.book.pk %}">{% csrf_token %}<input type="hidden" name="quantity" value="0"><button class="link">{% t "Retirer" "Remove" %}</button></form><b>{{ l.subtotal|fcfa }}</b></li>{% endfor %}</ul><p class="total">Total <b>{{ total|fcfa }}</b></p><a class="btn" href="{% url 'checkout' %}">{% t "Commander" "Check out" %}</a>
+{% else %}<div class="empty"><p>{% t "Votre panier est vide." "Your cart is empty." %}</p><a class="btn" href="{% url 'books' %}">{% t "Découvrir les ouvrages" "Explore the books" %}</a></div>{% endif %}</section>
+{% endblock %}

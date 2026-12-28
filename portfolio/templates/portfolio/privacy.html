@@ -1,0 +1,9 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{% t "Confidentialité" "Privacy" %}{% endblock %}
+{% block content %}
+<article class="reading"><header class="page-head"><h1>{% t "Confidentialité" "Privacy" %}</h1></header><div class="prose">
+<h2>{% t "Vos demandes" "Your requests" %}</h2><p>{% t "Les informations saisies dans les formulaires de contact, de rendez-vous et de commande servent uniquement à vous répondre et à traiter votre demande." "Information entered in the contact, appointment and order forms is used only to answer you and process your request." %}</p>
+<h2>{% t "Mesure d'audience" "Visitor statistics" %}</h2><p>{% t "Le site compte ses visites lui-même, sans service publicitaire ni cookie de suivi. Aucune adresse IP n'est enregistrée." "The site counts its own visits, with no advertising service or tracking cookie. No IP address is stored." %}</p>
+<h2>{% t "Cookies" "Cookies" %}</h2><p>{% t "Seuls des cookies nécessaires au fonctionnement sont utilisés : panier, connexion et sécurité des formulaires. Les vidéos YouTube ne se chargent que si vous les lancez." "Only cookies needed to run the site are used: cart, login and form security. YouTube videos load only when you start them." %}</p>
+<p><a href="{% url 'contact' %}">{% t "Demander l'accès à vos données ou leur suppression" "Ask to access or delete your data" %}</a></p></div></article>
+{% endblock %}

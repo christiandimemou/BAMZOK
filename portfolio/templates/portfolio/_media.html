@@ -1,0 +1,6 @@
+<figure class="media {{ m.kind }}" data-cat="{{ m.kind }}" data-reveal>
+{% if m.kind == "photo" %}<a href="{{ m.image.url }}" data-zoom="{{ m|tr:'title' }}"><img src="{{ m.image.url }}" alt="{{ m|tr:'title' }}" loading="lazy" width="{{ m.image.width }}" height="{{ m.image.height }}"></a>
+{% elif m.youtube_id %}<button type="button" class="yt" data-youtube="{{ m.youtube_id }}" aria-label="{% t 'Lire la vidéo' 'Play video' %} : {{ m|tr:'title' }}">{% if m.image %}<img src="{{ m.image.url }}" alt="">{% endif %}<span class="play"></span></button>
+{% elif m.kind == "video" %}<video controls preload="metadata" playsinline{% if m.image %} poster="{{ m.image.url }}"{% endif %}><source src="{{ m.file.url }}">{% if m.captions %}<track kind="captions" src="{{ m.captions.url }}" srclang="fr" label="Français" default>{% endif %}</video>
+{% else %}<audio controls preload="none" src="{{ m.file.url }}"></audio>{% endif %}
+<figcaption><strong>{{ m|tr:"title" }}</strong>{% if m.description %}<span>{{ m|tr:"description"|linebreaksbr }}</span>{% endif %}</figcaption></figure>

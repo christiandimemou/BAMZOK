@@ -1,0 +1,42 @@
+{% extends "portfolio/base.html" %}
+{% block title_suffix %} | {{ site|tr:"headline" }}{% endblock %}
+{% block body_class %}is-home{% endblock %}
+{% block head %}<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"{{ site.full_name|escapejs }}","jobTitle":"{{ site|tr:'headline'|escapejs }}","url":"{{ origin|escapejs }}/","nationality":"Cameroon","worksFor":{"@type":"Organization","name":"MIRAP"},"alumniOf":"École Nationale Supérieure Agronomique de Yaoundé"}</script>{% endblock %}
+{% block content %}
+<section class="hero" data-hero>
+  <canvas data-field aria-hidden="true"></canvas>
+  <div class="wrap hero-in" data-hero-text>
+    {% if site.portrait %}<img class="portrait" src="{{ site.portrait.url }}" alt="{{ site.full_name }}">{% endif %}
+    <h1 class="split">{{ site.full_name|words }}</h1>
+    <p class="hero-line">{{ site|tr:"headline" }}</p>
+    <p class="hero-intro">{{ site|tr:"intro" }}</p>
+    <p class="actions"><a class="btn" href="{% url 'contact' %}">{% t "Me contacter" "Get in touch" %}</a><a class="btn ghost" href="{% url 'books' %}">{% t "Découvrir les ouvrages" "Explore the books" %}</a><a class="btn ghost" href="{% url 'cv_download' %}" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></svg>{% t "Télécharger mon CV" "Download my résumé" %}</a></p>
+  </div>
+</section>
+
+{% if books %}<section class="shelf">
+  {% for b in books %}<div class="wrap shelf-row">
+    <a class="cover-link" href="{{ b.get_absolute_url }}" tabindex="-1" aria-hidden="true" data-reveal="book">{% include "portfolio/_cover.html" %}</a>
+    <div data-reveal><p class="tag">{{ b|tr:"genre" }}</p><h2><a href="{{ b.get_absolute_url }}">{{ b|tr:"title" }}</a></h2>{{ b|tr:"summary"|prose }}<div class="actions">{% include "portfolio/_buy.html" %}<a class="more" href="{% url 'books' %}">{% t "Tous les ouvrages" "All books" %}</a></div></div>
+  </div>{% endfor %}
+</section>{% endif %}
+
+<section class="wrap sect">
+  <div class="sect-head" data-reveal><h2>{% t "Des programmes nés sur le terrain" "Programmes rooted in the field" %}</h2><a class="more" href="{% url 'projects' %}">{% t "Toutes les réalisations" "All projects" %}</a></div>
+  <div class="scenes">{% for p in projects %}{% include "portfolio/_project.html" %}{% endfor %}</div>
+</section>
+
+{% include "portfolio/_sectors.html" %}
+
+<section class="wrap sect">
+  <div class="sect-head" data-reveal><h2>{% t "Travailler ensemble" "Work together" %}</h2><a class="more" href="{% url 'services' %}">{% t "Services et tarifs" "Services and rates" %}</a></div>
+  <ul class="lines">{% for s in services %}<li data-reveal><a href="{% url 'services' %}#service-{{ s.pk }}"><strong>{{ s|tr:"title" }}</strong><span>{{ s|tr:"summary" }}</span></a></li>{% endfor %}</ul>
+</section>
+
+{% if testimonials %}<section class="quotes"><div class="wrap"><h2 data-reveal>{% t "Ils en parlent" "What people say" %}</h2><div class="quote-row">{% for q in testimonials %}<figure data-reveal><blockquote>{{ q|tr:"quote"|linebreaks }}</blockquote><figcaption><b>{{ q.author }}</b>{% if q.role %}<span>{{ q|tr:"role" }}</span>{% endif %}</figcaption></figure>{% endfor %}</div></div></section>{% endif %}
+
+{% if articles %}<section class="wrap sect"><div class="sect-head" data-reveal><h2>{% t "Actualités et articles" "News and articles" %}</h2><a class="more" href="{% url 'articles' %}">{% t "Tous les articles" "All articles" %}</a></div><div class="posts">{% for a in articles %}{% include "portfolio/_article.html" %}{% endfor %}</div></section>{% endif %}
+{% include "portfolio/_refs.html" %}
+{% include "portfolio/_meet.html" %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/field.js' %}" defer></script>{% endblock %}

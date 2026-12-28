@@ -1,0 +1,9 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{% t "Réalisations" "Projects" %}{% endblock %}
+{% block content %}
+<header class="wrap page-head"><h1 class="split">{% if lang == "en" %}{{ "Projects and achievements"|words }}{% else %}{{ "Projets et réalisations"|words }}{% endif %}</h1><p>{% t "Des institutions, des programmes et des années de terrain au service de la sécurité alimentaire." "Institutions, programmes and years of fieldwork in the service of food security." %}</p></header>
+<section class="wrap sect" data-filter-root>
+<div class="filters" role="group" aria-label="{% t 'Filtrer' 'Filter' %}"><button type="button" data-filter="" aria-pressed="true">{% t "Tout" "All" %}</button>{% for k, label in categories %}<button type="button" data-filter="{{ k }}" aria-pressed="false">{{ label }}</button>{% endfor %}</div>
+<div class="scenes">{% for p in projects %}{% include "portfolio/_project.html" %}{% endfor %}</div></section>
+{% include "portfolio/_meet.html" %}
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{% t "Espace client" "Client area" %}{% endblock %}{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<header class="wrap page-head"><h1>{% t "Bonjour" "Hello" %} {{ user.get_full_name|default:user.username }}</h1><p>{% t "Vos documents, accessibles à vous seul." "Your documents, visible only to you." %}</p></header>
+<section class="wrap sect"><ul class="lines docs">{% for d in documents %}<li><a href="{% url 'client_document' d.pk %}"><strong>{{ d.title }}</strong><span>{{ d.note|linebreaksbr }}<br>{{ d.created|date:"j F Y" }}</span></a></li>{% empty %}<li>{% t "Aucun document pour le moment." "No documents yet." %}</li>{% endfor %}</ul><form method="post" action="{% url 'client_logout' %}">{% csrf_token %}<button class="btn ghost">{% t "Se déconnecter" "Log out" %}</button></form></section>
+{% endblock %}

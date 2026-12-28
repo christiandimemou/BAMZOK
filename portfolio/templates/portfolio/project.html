@@ -1,0 +1,12 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{{ project|tr:"title" }}{% endblock %}{% block og_title %}{{ project|tr:"title" }}{% endblock %}
+{% block description %}{{ project|tr:"summary" }}{% endblock %}{% block og_description %}{{ project|tr:"summary" }}{% endblock %}
+{% block og_image %}{% if project.cover %}{{ project.cover.url }}{% else %}{% static 'img/partage.png' %}{% endif %}{% endblock %}
+{% block content %}
+<article><header class="wrap page-head"><a class="back" href="{% url 'projects' %}">{% t "Toutes les réalisations" "All projects" %}</a><h1 class="split">{{ project|tr:"title"|words }}</h1><p>{{ project|tr:"summary" }}</p></header>
+<div class="wrap banner">{% if project.cover %}<img src="{{ project.cover.url }}" alt="" class="drift">{% else %}{% include project.art_template %}{% endif %}</div>{% if project.cover and project.credit %}<p class="wrap credit">Photo : {% if project.credit_url %}<a href="{{ project.credit_url }}" rel="noopener" target="_blank">{{ project.credit }}</a>{% else %}{{ project.credit }}{% endif %}</p>{% endif %}
+<div class="wrap split-2"><aside>{% if project.logo %}<img class="logo" src="{{ project.logo.url }}" alt="Logo">{% endif %}<p class="tag">{{ project.category_label }}</p><p>{% if project.ongoing %}{% t "En cours de mise en place" "Being set up" %}{% endif %}</p>{% if project.document %}<a class="btn ghost" href="{{ project.document.url }}" download>{% t "Télécharger le document" "Download the document" %}</a>{% endif %}</aside>
+<div class="prose">{% for label, text in project.sections %}<h2>{{ label }}</h2>{{ text|prose }}{% empty %}<p>{% t "Les détails de ce projet seront publiés au fil de son avancement. Pour en savoir plus dès maintenant, écrivez-nous." "Details will be published as the project moves forward. To find out more now, get in touch." %}</p>{% endfor %}<p class="actions"><a class="btn" href="{% url 'contact' %}?sujet={{ project|tr:'title'|urlencode }}">{% t "Parler de ce projet" "Discuss this project" %}</a></p>{% include "portfolio/_share.html" %}</div></div>
+{% if media %}<section class="wrap sect"><h2>{% t "En images et en sons" "Photos, video and audio" %}</h2><div class="media-grid">{% for m in media %}{% include "portfolio/_media.html" %}{% endfor %}</div></section>{% endif %}</article>
+{% if others %}<section class="wrap sect"><h2>{% t "À voir aussi" "See also" %}</h2><div class="scenes two">{% for p in others %}{% include "portfolio/_project.html" %}{% endfor %}</div></section>{% endif %}
+{% endblock %}

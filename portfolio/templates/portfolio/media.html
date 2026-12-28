@@ -1,0 +1,7 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{% t "Médiathèque" "Media library" %}{% endblock %}
+{% block content %}
+<header class="wrap page-head"><h1 class="split">{% if lang == "en" %}{{ "See and listen"|words }}{% else %}{{ "À voir et à écouter"|words }}{% endif %}</h1><p>{% t "Photos, vidéos et enregistrements des projets et des ouvrages." "Photos, videos and recordings of the projects and books." %}</p></header>
+<section class="wrap sect" data-filter-root>{% if media %}<div class="filters" role="group" aria-label="{% t 'Filtrer' 'Filter' %}"><button type="button" data-filter="" aria-pressed="true">{% t "Tout" "All" %}</button><button type="button" data-filter="photo" aria-pressed="false">Photos</button><button type="button" data-filter="video" aria-pressed="false">{% t "Vidéos" "Videos" %}</button><button type="button" data-filter="audio" aria-pressed="false">Audio</button></div><div class="media-grid">{% for m in media %}{% include "portfolio/_media.html" %}{% endfor %}</div>
+{% else %}<div class="empty"><p>{% t "Les premières photos et vidéos seront bientôt en ligne." "The first photos and videos will be online soon." %}</p><a class="btn" href="{% url 'projects' %}">{% t "Voir les réalisations" "See the projects" %}</a></div>{% endif %}</section>
+{% endblock %}

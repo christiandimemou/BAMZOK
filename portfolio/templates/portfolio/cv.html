@@ -1,0 +1,10 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{% t "Curriculum vitæ" "Résumé" %}{% endblock %}
+{% block content %}
+<article class="cv"><div class="cv-tools"><a class="btn" href="{% url 'cv_download' %}" download>{% t "Télécharger en PDF" "Download as PDF" %}</a><button type="button" class="btn ghost" data-print>{% t "Imprimer" "Print" %}</button></div>
+<header><h1>{{ site.full_name }}</h1><p>{{ site|tr:"headline" }}</p><p class="cv-contact">{% if site.phone %}<span>{{ site.phone }}</span>{% endif %}{% if site.email %}<span>{{ site.email }}</span>{% endif %}{% if site.address %}<span>{{ site.address }}</span>{% endif %}<span>{{ origin }}</span></p></header>
+<section><h2>{% t "Parcours" "Career" %}</h2>{% for m in milestones reversed %}<div class="cv-row"><h3>{{ m|tr:"title" }}{% if m.period %} ({{ m|tr:"period" }}){% endif %}</h3><p><b>{{ m|tr:"organisation" }}</b></p><p>{{ m|tr:"description" }}</p></div>{% endfor %}</section>
+<section><h2>{% t "Compétences" "Skills" %}</h2>{% for s in skills %}<p><b>{{ s|tr:"name" }}.</b> {{ s|tr:"description" }}</p>{% endfor %}</section>
+<section><h2>{% t "Réalisations" "Projects" %}</h2>{% for p in projects %}<p><b>{{ p|tr:"title" }}.</b> {{ p|tr:"summary" }}</p>{% endfor %}</section>
+{% if books %}<section><h2>{% t "Ouvrages" "Books" %}</h2>{% for b in books %}<p>{{ b|tr:"title" }}</p>{% endfor %}</section>{% endif %}</article>
+{% endblock %}

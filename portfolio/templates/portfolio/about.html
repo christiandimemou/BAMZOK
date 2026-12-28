@@ -1,0 +1,15 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{% t "À propos" "About" %}{% endblock %}
+{% block content %}
+<header class="wrap page-head about-head"><div><h1 class="split">{% if lang == "en" %}{{ "About"|words }}{% else %}{{ "À propos"|words }}{% endif %}</h1><div class="bio">{{ site|tr:"bio"|prose }}</div>
+<p class="actions"><a class="btn" href="{% url 'cv_download' %}" download>{% t "Télécharger mon CV" "Download my résumé" %}</a>{% if site.brochure %}<a class="btn ghost" href="{{ site.brochure.url }}" download>{% t "Télécharger la plaquette" "Download brochure" %}</a>{% endif %}<a class="more" href="#parcours">{% t "Voir le parcours" "See the career path" %}</a></p></div>
+<figure class="about-photo">{% if site.portrait %}<img src="{{ site.portrait.url }}" alt="{% t 'Portrait de' 'Portrait of' %} {{ site.full_name }}">{% else %}<div class="no-photo"><svg viewBox="0 0 200 250" aria-hidden="true"><circle cx="100" cy="92" r="42"/><path d="M18 250q4-98 82-98t82 98z"/></svg>{% if user.is_staff %}<a class="btn sun" href="{% url 'admin:portfolio_sitesettings_change' 1 %}">Ajouter la photo</a>{% endif %}</div>{% endif %}</figure></header>
+{% if site.fact_list %}<section class="wrap facts"><h2 data-reveal>{% t "En bref" "At a glance" %}</h2><dl>{% for label, value in site.fact_list %}<div data-reveal><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl></section>{% endif %}
+<section class="wrap sect" id="parcours"><h2 data-reveal>{% t "Parcours" "Career" %}</h2><ol class="stem" data-stem><span class="stem-line" aria-hidden="true"></span>
+{% for m in milestones %}<li data-reveal{% if m.current %} class="now"{% endif %}><svg class="bud" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 34Q6 34 4 10q24 0 26 24z"/><path d="M30 34Q32 8 56 6q0 28-26 28z"/></svg><div>{% if m.current or m.period %}<p class="tag">{% if m.period %}{{ m|tr:"period" }}{% else %}{% t "Aujourd'hui" "Today" %}{% endif %}</p>{% endif %}<h3>{{ m|tr:"title" }}</h3><p class="org">{{ m|tr:"organisation" }}</p><p>{{ m|tr:"description" }}</p></div></li>{% endfor %}</ol></section>
+<section class="skills"><div class="wrap"><h2 data-reveal>{% t "Compétences" "Skills" %}</h2><dl>{% for s in skills %}<div data-reveal><dt>{{ s|tr:"name" }}</dt><dd>{{ s|tr:"description" }}</dd></div>{% endfor %}</dl></div></section>
+<section class="wrap ways">{% if site.approach %}<div data-reveal><h2>{% t "Ma façon de travailler" "How I work" %}</h2>{{ site|tr:"approach"|prose }}</div>{% endif %}{% if site.goal_list %}<div data-reveal><h2>{% t "Ce que je veux faire avancer" "What I want to move forward" %}</h2><ul>{% for g in site.goal_list %}<li>{{ g }}</li>{% endfor %}</ul></div>{% endif %}</section>
+{% include "portfolio/_sectors.html" %}
+{% include "portfolio/_refs.html" %}
+{% include "portfolio/_meet.html" %}
+{% endblock %}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}{{ site.full_name }}{% endblock %}{% block title_suffix %} | {{ site.full_name }}{% endblock %}</title>
+<meta name="description" content="{% block description %}{{ site|tr:'intro' }}{% endblock %}">
+{% block robots %}{% endblock %}
+<link rel="canonical" href="{{ canonical }}">
+<link rel="alternate" hreflang="fr" href="{{ origin }}{{ url_fr }}">
+<link rel="alternate" hreflang="en" href="{{ origin }}{{ url_en }}">
+<meta property="og:type" content="{% block og_type %}website{% endblock %}">
+<meta property="og:site_name" content="{{ site.full_name }}">
+<meta property="og:title" content="{% block og_title %}{{ site.full_name }}{% endblock %}">
+<meta property="og:description" content="{% block og_description %}{{ site|tr:'headline' }}{% endblock %}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:locale" content="{% t 'fr_CM' 'en_CM' %}">
+<meta property="og:image" content="{{ origin }}{% block og_image %}{% static 'img/partage.png' %}{% endblock %}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0F3D26">
+<link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+<link rel="preload" href="{% static 'fonts/bricolage.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{% static 'fonts/atkinson.woff2' %}" as="font" type="font/woff2" crossorigin>
+<script>(function(r){r.classList.add('js');try{var s=localStorage.getItem('theme')}catch(e){}r.dataset.theme=s||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})(document.documentElement)</script>
+<link rel="stylesheet" href="{% static 'css/site.css' %}">
+{% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip" href="#contenu">{% t "Aller au contenu" "Skip to content" %}</a>
+<header class="top" data-top>
+  <div class="wrap top-in">
+    <a class="brand" href="{% url 'home' %}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 30V14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 20Q4 20 3 8q12 0 13 12z" fill="currentColor"/><path d="M16 15Q17 3 29 2q0 13-13 13z" fill="var(--ananas)"/></svg><span>BAMZOK NTOL</span></a>
+    {% with v=request.resolver_match.url_name %}
+    <nav id="menu" class="nav" aria-label="{% t 'Navigation principale' 'Main navigation' %}">
+      <a href="{% url 'home' %}"{% if v == 'home' %} aria-current="page"{% endif %}>{% t "Accueil" "Home" %}</a>
+      <a href="{% url 'about' %}"{% if v == 'about' %} aria-current="page"{% endif %}>{% t "À propos" "About" %}</a>
+      <a href="{% url 'books' %}"{% if v == 'books' or v == 'book' %} aria-current="page"{% endif %}>{% t "Ouvrages" "Books" %}</a>
+      <a href="{% url 'projects' %}"{% if v == 'projects' or v == 'project' %} aria-current="page"{% endif %}>{% t "Réalisations" "Projects" %}</a>
+      <a href="{% url 'services' %}"{% if v == 'services' %} aria-current="page"{% endif %}>Services</a>
+      <a href="{% url 'articles' %}"{% if v == 'articles' or v == 'article' %} aria-current="page"{% endif %}>Articles</a>
+      <a href="{% url 'media' %}"{% if v == 'media' %} aria-current="page"{% endif %}>{% t "Médias" "Media" %}</a>
+      <a class="nav-cta" href="{% url 'contact' %}"{% if v == 'contact' %} aria-current="page"{% endif %}>Contact</a>
+      <a class="nav-more" href="{% url 'booking' %}">{% t "Prendre rendez-vous" "Book an appointment" %}</a>
+      <a class="nav-more" href="{% url 'client_space' %}">{% t "Espace client" "Client area" %}</a>
+    </nav>{% endwith %}
+    <div class="tools">
+      {% if cart_count %}<a class="tool" href="{% url 'cart' %}" aria-label="{% t 'Panier' 'Cart' %} ({{ cart_count }})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h3l2.5 11h9L20 7H7M10 20h.01M17 20h.01"/></svg><b>{{ cart_count }}</b></a>{% endif %}
+      {% if lang == "en" %}<a class="tool lang" href="{{ url_fr }}" hreflang="fr" lang="fr" aria-label="Passer en français">FR</a>{% else %}<a class="tool lang" href="{{ url_en }}" hreflang="en" lang="en" aria-label="Switch to English">EN</a>{% endif %}
+      <button class="tool" type="button" data-theme-toggle aria-label="{% t 'Changer entre mode clair et sombre' 'Switch between light and dark mode' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-moon" d="M20 14A8 8 0 1 1 10 4a6.500 6.500 0 0 0 10 10z"/><g class="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19"/></g></svg></button>
+      <button class="tool burger" type="button" data-menu aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button>
+    </div>
+  </div>
+</header>
+<main id="contenu">
+{% if messages %}<div class="wrap toasts" role="status">{% for m in messages %}<p class="toast {{ m.tags }}">{{ m }}</p>{% endfor %}</div>{% endif %}
+{% block content %}{% endblock %}
+</main>
+<footer class="foot">
+  <svg class="furrows" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 200Q360 40 720 120T1440 60"/><path pathLength="1" d="M0 170Q360 14 720 92T1440 34"/><path pathLength="1" d="M0 230Q360 68 720 148T1440 88"/><path pathLength="1" d="M0 140Q360-12 720 64T1440 8"/></svg>
+  <div class="wrap foot-in">
+    <div><p class="foot-name">{{ site.full_name }}</p><p>{{ site|tr:"headline" }}</p>
+      {% if site.socials %}<p class="socials">{% for name, url in site.socials %}<a href="{{ url }}" rel="me noopener" target="_blank">{{ name }}</a>{% endfor %}</p>{% endif %}</div>
+    <nav aria-label="{% t 'Liens du pied de page' 'Footer links' %}">
+      <a href="{% url 'booking' %}">{% t "Prendre rendez-vous" "Book an appointment" %}</a>
+      <a href="{% url 'cv' %}">{% t "Curriculum vitæ" "Résumé" %}</a>
+      <a href="{% url 'client_space' %}">{% t "Espace client" "Client area" %}</a>
+      <a href="{% url 'credits' %}">{% t "Crédits photos" "Photo credits" %}</a>
+      <a href="{% url 'privacy' %}">{% t "Confidentialité" "Privacy" %}</a>
+    </nav>
+    <address>{% if site.email %}<a href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}{% if site.phone %}<a href="tel:{{ site.phone|cut:' ' }}">{{ site.phone }}</a>{% endif %}{% if site.address %}<span>{{ site.address }}</span>{% endif %}<a class="btn sun" href="{% url 'contact' %}">{% t "Me contacter" "Get in touch" %}</a></address>
+  </div>
+  <p class="wrap legal">© {% now "Y" %} {{ site.full_name }}</p>
+</footer>
+{% if site.whatsapp_url %}<a class="wa" href="{{ site.whatsapp_url }}" target="_blank" rel="noopener" aria-label="{% t 'Écrire sur WhatsApp' 'Message on WhatsApp' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15L2 22l5.200-1.400A10 10 0 1 0 12 2zm5.500 14c-.3.800-1.500 1.400-2.100 1.400-2.600 0-7-3.300-8.100-7-.2-1.500.8-2.900 1.500-3 .5-.1.900 0 1.100.600l.7 1.700c.1.400-.8 1.200-.7 1.500.8 1.500 2 2.500 3.500 3.100.4.100 1-1.200 1.400-1.100l1.900.900c.6.300.9.900.8 1.900z"/></svg></a>{% endif %}
+<script src="{% static 'js/site.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
