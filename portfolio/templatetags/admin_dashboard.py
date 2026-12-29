@@ -14,7 +14,7 @@ GROUPS = [
     (_("Présentation"), ["portfolio.sitesettings", "portfolio.milestone", "portfolio.skill", "portfolio.testimonial",
                       "portfolio.reference"]),
     (_("Contenus"), ["portfolio.book", "portfolio.project", "portfolio.sector", "portfolio.mediaitem", "portfolio.article",
-                  "portfolio.service"]),
+                  "portfolio.service", "portfolio.question"]),
     (_("Demandes reçues"), ["portfolio.contactmessage", "portfolio.appointment", "portfolio.order",
                          "portfolio.availability"]),
     (_("Clients et accès"), ["portfolio.clientdocument", "auth.user", "auth.group", "portfolio.siteauthor"]),

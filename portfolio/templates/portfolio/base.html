@@ -39,6 +39,7 @@
       <a href="{% url 'services' %}"{% if v == 'services' %} aria-current="page"{% endif %}>Services</a>
       <a href="{% url 'articles' %}"{% if v == 'articles' or v == 'article' %} aria-current="page"{% endif %}>Articles</a>
       <a href="{% url 'media' %}"{% if v == 'media' %} aria-current="page"{% endif %}>{% t "Médias" "Media" %}</a>
+      <a href="{% url 'faq' %}"{% if v == 'faq' %} aria-current="page"{% endif %}>FAQ</a>
       <a class="nav-cta" href="{% url 'contact' %}"{% if v == 'contact' %} aria-current="page"{% endif %}>Contact</a>
       <a class="nav-more" href="{% url 'booking' %}">{% t "Prendre rendez-vous" "Book an appointment" %}</a>
       <a class="nav-more" href="{% url 'client_space' %}">{% t "Espace client" "Client area" %}</a>
@@ -64,6 +65,7 @@
       <a href="{% url 'booking' %}">{% t "Prendre rendez-vous" "Book an appointment" %}</a>
       <a href="{% url 'cv' %}">{% t "Curriculum vitæ" "Résumé" %}</a>
       <a href="{% url 'client_space' %}">{% t "Espace client" "Client area" %}</a>
+      <a href="{% url 'faq' %}">{% t "Questions fréquentes" "FAQ" %}</a>
       <a href="{% url 'credits' %}">{% t "Crédits photos" "Photo credits" %}</a>
     </nav>
     <address>{% if site.email %}<a href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}{% if site.phone %}<a href="tel:{{ site.phone|cut:' ' }}">{{ site.phone }}</a>{% endif %}{% if site.address %}<span>{{ site.address }}</span>{% endif %}<a class="btn sun" href="{% url 'contact' %}">{% t "Me contacter" "Get in touch" %}</a></address>

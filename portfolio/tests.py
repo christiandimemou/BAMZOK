@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import shutil
@@ -18,7 +19,7 @@ from django.urls import reverse
 from django.utils import timezone, translation
 from PIL import Image
 
-from .models import (Appointment, Article, Book, ClientDocument, ContactMessage, MediaItem, Order, PageView, Project, Reference,
+from .models import (Appointment, Article, Book, ClientDocument, ContactMessage, MediaItem, Order, PageView, Project, Question, Reference,
                      Sector, SiteAuthor, SiteSettings, Skill, Testimonial, open_slots)
 
 TMP = Path(tempfile.mkdtemp())
@@ -50,7 +51,7 @@ class SiteTests(TestCase):
 
     def test_every_page_in_both_languages(self):
         names = ["home", "about", "cv", "credits", "projects", "books", "services", "articles", "media", "contact",
-                 "booking", "cart", "client_login", "privacy", "legal", "terms"]
+                 "booking", "cart", "client_login", "privacy", "legal", "terms", "faq"]
         urls = [reverse(n) for n in names]
         urls += [o.get_absolute_url() for m in (Project, Book, Article) for o in m.objects.all()]
         for url in urls:
@@ -168,7 +169,7 @@ class SiteTests(TestCase):
     def test_admin_pages_open(self):
         self.client.force_login(User.objects.create_superuser("chef", password="x"))
         self.assertContains(self.client.get("/admin/"), "statistiques")
-        for name in ("sitesettings", "milestone", "skill", "project", "sector", "mediaitem", "book", "service", "article",
+        for name in ("sitesettings", "milestone", "skill", "project", "sector", "mediaitem", "book", "service", "article", "question",
                      "testimonial", "reference", "contactmessage", "availability", "appointment", "order", "clientdocument"):
             with self.subTest(model=name):
                 self.assertEqual(self.client.get(f"/admin/portfolio/{name}/").status_code, 200)
@@ -250,6 +251,26 @@ class SiteTests(TestCase):
         for ip in ("41.0.0.1", "41.0.0.2"):
             self.client.get("/", headers={"user-agent": "Mozilla/5.0", "x-real-ip": ip})
         self.assertEqual(PageView.objects.values("visitor").distinct().count(), 2)
+
+    def test_faq(self):
+        for path, word in (("/questions-frequentes/", "Comment commander un ouvrage"), ("/en/questions-frequentes/", "How do I order a book")):
+            html = self.client.get(path).content.decode()
+            self.assertIn(word, html)
+            self.assertEqual(html.count('class="qa"'), Question.objects.count())
+            self.assertEqual(html.count("<h2 id="), 4)
+            schema = json.loads(re.search(r'ld\+json">(.*?)</script>', html, re.S)[1])
+            self.assertEqual(len(schema["mainEntity"]), Question.objects.count())
+        Question.objects.update(published=False)
+        q = Question.objects.create(category="meet", question="Balise </script><b>x</b> ?", answer="<i>non</i>", page="contact")
+        html = self.client.get("/questions-frequentes/").content.decode()
+        self.assertNotIn("Comment commander", html)
+        self.assertNotIn("<b>x</b>", html)
+        self.assertNotIn("<i>non</i>", html)
+        for page, _ in Question.PAGES:
+            Question.objects.filter(pk=q.pk).update(page=page)
+            self.assertEqual(self.client.get("/questions-frequentes/").status_code, 200)
+        Question.objects.all().delete()
+        self.assertContains(self.client.get("/questions-frequentes/"), "bientôt")
 
     def test_cv_is_a_pdf(self):
         for prefix in ("", "/en"):

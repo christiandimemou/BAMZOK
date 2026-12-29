@@ -54,7 +54,7 @@
   const markToc = () => {
     if (!toc.length) return;
     const atEnd = scrollY >= root.scrollHeight - innerHeight - 4;
-    let current = toc.findLastIndex(([, h]) => h.getBoundingClientRect().top < 140);
+    let current = toc.findLastIndex(([, h]) => h.offsetParent && h.getBoundingClientRect().top < 140);
     // En bas de page, une partie courte peut ne jamais atteindre le haut : on suit alors l'adresse.
     const asked = toc.findIndex(([a]) => a.hash === location.hash);
     if (asked > current && toc[asked][1].getBoundingClientRect().bottom < innerHeight && atEnd) current = asked;
@@ -99,6 +99,30 @@
       if (document.startViewTransition && !calm) document.startViewTransition(() => apply(b)); else apply(b);
     }));
   });
+
+  // Questions fréquentes : recherche sans tenir compte des accents, ouverture par lien direct
+  const faq = one('[data-faq]');
+  if (faq && one('[data-faq-search]')) {
+    const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ').toLowerCase();
+    const items = all('.qa', faq).map(el => [el, plain(el.textContent)]);
+    const groups = all('.faq-group', faq), status = one('[data-faq-status]'), input = one('#faq-q');
+    one('[data-faq-search]').hidden = false;
+    input.addEventListener('input', () => {
+      const terms = plain(input.value).split(/\s+/).filter(Boolean);
+      let found = 0;
+      items.forEach(([el, text]) => { el.hidden = !terms.every(w => text.includes(w)); found += !el.hidden; });
+      groups.forEach(g => {
+        g.hidden = !g.querySelector('.qa:not([hidden])');
+        one(`.toc a[href="#${g.querySelector('h2').id}"]`).parentElement.hidden = g.hidden;
+      });
+      one('[data-faq-none]').hidden = found > 0;
+      one('.toc').hidden = !found;
+      status.textContent = terms.length && found ? `${found} ${found > 1 ? status.dataset.many : status.dataset.one}` : '';
+      markToc();
+    });
+    const openLinked = () => { const el = location.hash && document.getElementById(location.hash.slice(1)); if (el && el.matches('.qa')) el.open = true; };
+    addEventListener('hashchange', openLinked); openLinked();
+  }
 
   // Photos en grand
   all('[data-zoom]').forEach(link => link.addEventListener('click', e => {

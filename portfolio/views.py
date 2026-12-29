@@ -1,3 +1,4 @@
+import json
 import secrets
 import uuid
 from datetime import timedelta
@@ -15,7 +16,9 @@ from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone, translation
+from django.utils.html import strip_tags
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_POST
 from django.views.static import serve
 
@@ -24,7 +27,7 @@ from .cv_pdf import build_cv
 from .forms import AppointmentForm, ClientLoginForm, ContactForm, OrderForm, pick
 from .middleware import client_ip, remember_language
 from .models import (Article, Book, ClientDocument, MediaItem, Milestone, Order, OrderItem, PageView, Project,
-                     Reference, Sector, Service, SiteAuthor, SiteSettings, Skill, Testimonial, open_slots)
+                     Question, Reference, Sector, Service, SiteAuthor, SiteSettings, Skill, Testimonial, open_slots)
 
 
 def throttled(request, scope, limit=8, seconds=600):
@@ -124,6 +127,18 @@ def article(request, slug):
 
 def media(request):
     return render(request, "portfolio/media.html", {"media": MediaItem.objects.live()})
+
+
+def faq(request):
+    rank = {key: i for i, (key, _) in enumerate(Question.CATEGORIES)}
+    questions = sorted(Question.objects.live(), key=lambda q: rank.get(q.category, len(rank)))
+    schema = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q.tr("question"),
+         "acceptedAnswer": {"@type": "Answer", "text": strip_tags(q.tr("answer"))}} for q in questions]}
+    return render(request, "portfolio/faq.html", {
+        "questions": questions,
+        # « < » échappé : un texte saisi ne peut pas refermer la balise script.
+        "schema": mark_safe(json.dumps(schema, ensure_ascii=False).replace("<", "\\u003c"))})
 
 
 def legal(request):

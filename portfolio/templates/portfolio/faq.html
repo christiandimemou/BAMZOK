@@ -1,0 +1,16 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{% t "Questions fréquentes" "Frequently asked questions" %}{% endblock %}
+{% block description %}{% t "Commandes, services, rendez-vous, espace client : les réponses aux questions les plus courantes." "Orders, services, appointments, client area: answers to the most common questions." %}{% endblock %}
+{% block head %}{% if questions %}<script type="application/ld+json">{{ schema }}</script>{% endif %}{% endblock %}
+{% block content %}
+<article class="reading with-toc" data-faq><header class="page-head"><h1>{% t "Questions fréquentes" "Frequently asked questions" %}</h1><p>{% t "Commandes, services, rendez-vous : l'essentiel en quelques lignes." "Orders, services, appointments: the essentials in a few lines." %}</p></header>
+{% if questions %}
+<div class="faq-search" data-faq-search hidden><label for="faq-q">{% t "Rechercher une question" "Search the questions" %}</label><input id="faq-q" type="search" autocomplete="off" placeholder="{% t 'Ex. paiement, livraison, devis' 'E.g. payment, delivery, quote' %}"><p role="status" data-faq-status data-one="{% t 'question trouvée' 'question found' %}" data-many="{% t 'questions trouvées' 'questions found' %}"></p></div>
+{% regroup questions by get_category_display as groups %}
+{% sommaire %}{% for g in groups %}<section class="faq-group"><h2>{{ g.grouper }}</h2>
+{% for q in g.list %}<details class="qa" id="question-{{ q.pk }}"><summary><span>{{ q|tr:"question" }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><div class="qa-body">{{ q|tr:"answer"|prose }}{% if q.page %}<p><a class="btn ghost" href="{% url q.page %}">{{ q.get_page_display }}</a></p>{% endif %}</div></details>{% endfor %}</section>{% endfor %}
+<div class="empty" data-faq-none hidden><p>{% t "Aucune question ne correspond." "No question matches." %}</p><a class="btn" href="{% url 'contact' %}">{% t "Poser votre question" "Ask your question" %}</a></div>{% endsommaire %}
+{% else %}<div class="empty"><p>{% t "Les premières réponses arrivent bientôt." "The first answers are coming soon." %}</p><a class="btn" href="{% url 'contact' %}">{% t "Poser votre question" "Ask your question" %}</a></div>{% endif %}
+</article>
+<section class="meet"><div class="wrap" data-reveal><h2>{% t "Vous n'avez pas trouvé votre réponse ?" "Didn't find your answer?" %}</h2><p>{% t "Écrivez-nous, ou choisissez un créneau pour en parler de vive voix." "Write to us, or choose a slot to talk it over." %}</p><p class="actions"><a class="btn sun" href="{% url 'contact' %}">{% t "Poser votre question" "Ask your question" %}</a><a class="btn ghost" href="{% url 'booking' %}">{% t "Prendre rendez-vous" "Book an appointment" %}</a></p></div></section>
+{% endblock %}

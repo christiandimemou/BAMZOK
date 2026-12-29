@@ -30,6 +30,7 @@ Tout se modifie dans la gestion. Un champ anglais laissé vide affiche le texte 
 | Dates du parcours | Parcours |
 | Photos des filières et des programmes | Filières, Réalisations |
 | Hébergeur affiché dans les mentions légales | Réglages du site |
+| Questions et réponses de la FAQ | Questions fréquentes (FAQ) |
 | Liens des concepteurs du site (super admin uniquement) | Concepteurs du site |
 | Images des institutions du parcours | Institutions et structures |
 | Prix et couverture d'un livre | Ouvrages |

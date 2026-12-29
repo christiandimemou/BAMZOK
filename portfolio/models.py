@@ -414,6 +414,28 @@ class Reference(Ordered):
         super().save(*args, **kwargs)
 
 
+class Question(Ordered):
+    CATEGORIES = [("orders", _("Ouvrages et commandes")), ("services", _("Services et accompagnement")),
+                  ("meet", _("Rendez-vous et contact")), ("account", _("Espace client et données"))]
+    PAGES = [("books", _("Voir les ouvrages")), ("services", _("Voir les services")), ("booking", _("Prendre rendez-vous")),
+             ("contact", _("Nous écrire")), ("client_space", _("Ouvrir l'espace client")),
+             ("terms", _("Lire les conditions d'utilisation")), ("privacy", _("Lire la page Confidentialité")),
+             ("cv", _("Voir le CV"))]
+    category = models.CharField(_("rubrique"), max_length=20, choices=CATEGORIES)
+    question = models.CharField(_("question"), max_length=250)
+    question_en = en(max_length=250)
+    answer = models.TextField(_("réponse"), help_text=_("Laissez une ligne vide entre les paragraphes."))
+    answer_en = en(models.TextField)
+    page = models.CharField(_("bouton sous la réponse"), max_length=20, choices=PAGES, blank=True)
+
+    class Meta(Ordered.Meta):
+        verbose_name = _("question fréquente")
+        verbose_name_plural = _("questions fréquentes (FAQ)")
+
+    def __str__(self):
+        return self.question
+
+
 class SiteAuthor(Ordered):
     """Personne citée dans « Conception et réalisation ». Réservé aux super administrateurs."""
     name = models.CharField(_("nom complet"), max_length=160)

@@ -63,6 +63,13 @@ class ReferenceAdmin(OrderedAdmin):
         return format_html('<img src="{}" alt="" class="apercu logo">', obj.logo.url) if obj and obj.logo else _("Aucune image")
 
 
+@admin.register(m.Question)
+class QuestionAdmin(OrderedAdmin):
+    list_display = ["question", "category", "order", "published"]
+    list_filter = ["category"]
+    search_fields = ["question", "answer"]
+
+
 @admin.register(m.SiteAuthor)
 class SiteAuthorAdmin(OrderedAdmin):
     """Visible et modifiable uniquement par un super administrateur, quels que soient les droits accordés aux autres."""

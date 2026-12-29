@@ -29,6 +29,7 @@ urlpatterns = [
     path("espace-client/deconnexion/", LogoutView.as_view(next_page="home"), name="client_logout"),
     path("espace-client/", views.client_space, name="client_space"),
     path("espace-client/document/<int:pk>/", views.client_document, name="client_document"),
+    path("questions-frequentes/", views.faq, name="faq"),
     path("mentions-legales/", views.legal, name="legal"),
     path("conditions-utilisation/", views.terms, name="terms"),
     path("confidentialite/", views.privacy, name="privacy"),
