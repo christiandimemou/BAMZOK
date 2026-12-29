@@ -65,7 +65,7 @@
       <a href="{% url 'booking' %}">{% t "Prendre rendez-vous" "Book an appointment" %}</a>
       <a href="{% url 'cv' %}">{% t "Curriculum vitæ" "Résumé" %}</a>
       <a href="{% url 'client_space' %}">{% t "Espace client" "Client area" %}</a>
-      <a href="{% url 'faq' %}">{% t "Questions fréquentes" "FAQ" %}</a>
+      <a href="{% url 'faq' %}">{% t "FAQ" "FAQ" %}</a>
       <a href="{% url 'credits' %}">{% t "Crédits photos" "Photo credits" %}</a>
     </nav>
     <address>{% if site.email %}<a href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}{% if site.phone %}<a href="tel:{{ site.phone|cut:' ' }}">{{ site.phone }}</a>{% endif %}{% if site.address %}<span>{{ site.address }}</span>{% endif %}<a class="btn sun" href="{% url 'contact' %}">{% t "Me contacter" "Get in touch" %}</a></address>
