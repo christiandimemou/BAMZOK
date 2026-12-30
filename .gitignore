@@ -8,3 +8,6 @@ private/
 staticfiles/
 .vscode/
 sauvegardes/
+
+# Captures du site, à garder en local
+Captures_portfolio_BAMZOK*.pdf
